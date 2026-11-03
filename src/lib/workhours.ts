@@ -39,3 +39,16 @@ export function plannedMinutes(
 ): number {
   return workDaysInRange(fromISO, toISO, workDays, daysOff) * workDayMinutes;
 }
+
+/**
+ * Діапазон накопиченого балансу годин: від початкової дати з налаштувань до
+ * сьогодні (включно). `null` — дата не задана (баланс не рахуємо). Якщо дата в
+ * майбутньому, діапазон лишається «порожнім» (from > to → норма 0).
+ */
+export function normBalanceRange(
+  normStartISO: string | null | undefined,
+  todayISO: string,
+): { from: string; to: string } | null {
+  if (!normStartISO) return null;
+  return { from: normStartISO, to: todayISO };
+}

@@ -78,6 +78,7 @@ export function useImportEntries(
       qc.invalidateQueries({ queryKey: projectsKey(workspaceId) });
       qc.invalidateQueries({ queryKey: ["time-entries"] });
       qc.invalidateQueries({ queryKey: ["report"] });
+      qc.invalidateQueries({ queryKey: ["worked-minutes"] });
     },
   });
 }

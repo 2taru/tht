@@ -26,6 +26,11 @@ export interface UserSettings {
   workDayMinutes: number;
   /** Робочі дні тижня: 0 = неділя … 6 = субота (як JS getDay()). */
   workDays: number[];
+  /**
+   * Дата початку відліку накопиченого балансу годин (ISO 'YYYY-MM-DD').
+   * null — баланс не рахуємо (норма лише за вибраний період/місяць).
+   */
+  normStartDate: string | null;
 }
 
 export interface Project {

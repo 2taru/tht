@@ -35,6 +35,7 @@ import { useSettings } from "@/queries/settings";
 import { useDayOffs, useDayOffsAll } from "@/queries/dayOffs";
 import { fromISODate, toISODate } from "@/lib/dates";
 import { plannedMinutes, workDaysInRange } from "@/lib/workhours";
+import { useNormBalance } from "@/hooks/useNormBalance";
 import { formatHours, minutesToHours } from "@/lib/time";
 import { billableAmount, formatMoney } from "@/lib/money";
 import { toCsv, downloadCsv } from "@/lib/csv";
@@ -339,6 +340,12 @@ export function ReportsPage() {
     );
   }).length;
   const planDiffMin = totalMinutes - plannedMin;
+  // Накопичений баланс від дати відліку з налаштувань до сьогодні (незалежно
+  // від вибраного періоду). null, якщо дата не задана.
+  const balance = useNormBalance(workspaceId, userId, {
+    enabled: showPlan,
+    crossWorkspace: scope === "all",
+  });
 
   const totalAmount = byProject.reduce(
     (s, p) => s + billableAmount(p.minutes, p.rate),
@@ -876,6 +883,34 @@ export function ReportsPage() {
                     <div className="mt-1 text-right text-xs text-muted-foreground">
                       {Math.round((totalMinutes / plannedMin) * 100)}%
                     </div>
+                  </div>
+                )}
+                {balance && (
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t pt-3 text-sm">
+                    <span className="text-muted-foreground">
+                      {t("reports.planBalance", {
+                        from: format(fromISODate(balance.from), "d MMM yyyy", {
+                          locale: uk,
+                        }),
+                      })}
+                      :
+                    </span>
+                    <span
+                      className={`font-semibold ${
+                        balance.diff >= 0
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-destructive"
+                      }`}
+                    >
+                      {balance.diff >= 0 ? "+" : "−"}
+                      {formatHours(Math.abs(balance.diff))} {t("common.hours")}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {t("reports.planBalanceDetail", {
+                        worked: formatHours(balance.workedMin),
+                        norm: formatHours(balance.plannedMin),
+                      })}
+                    </span>
                   </div>
                 )}
               </CardContent>

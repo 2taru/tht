@@ -13,6 +13,7 @@ interface SettingsRow {
   currency: string;
   work_day_minutes: number;
   work_days: number[];
+  norm_start_date: string | null;
 }
 
 function toDomain(row: SettingsRow): UserSettings {
@@ -27,6 +28,7 @@ function toDomain(row: SettingsRow): UserSettings {
     currency: row.currency,
     workDayMinutes: row.work_day_minutes,
     workDays: row.work_days,
+    normStartDate: row.norm_start_date,
   };
 }
 
@@ -44,7 +46,7 @@ export function useSettings(userId: string | null) {
       const { data, error } = await supabase
         .from("user_settings")
         .select(
-          "user_id, day_start_minute, day_end_minute, grid_step_minutes, week_start, theme, locale, currency, work_day_minutes, work_days",
+          "user_id, day_start_minute, day_end_minute, grid_step_minutes, week_start, theme, locale, currency, work_day_minutes, work_days, norm_start_date",
         )
         .eq("user_id", userId!)
         .single();
@@ -62,6 +64,7 @@ export interface SettingsInput {
   currency: string;
   workDayMinutes: number;
   workDays: number[];
+  normStartDate: string | null;
 }
 
 export function useUpdateSettings(userId: string | null) {
@@ -78,6 +81,7 @@ export function useUpdateSettings(userId: string | null) {
           currency: input.currency,
           work_day_minutes: input.workDayMinutes,
           work_days: input.workDays,
+          norm_start_date: input.normStartDate,
         })
         .eq("user_id", userId!);
       if (error) throw error;

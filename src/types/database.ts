@@ -466,6 +466,7 @@ export type Database = {
           day_start_minute: number;
           grid_step_minutes: number;
           locale: string;
+          norm_start_date: string | null;
           theme: string;
           user_id: string;
           week_start: number;
@@ -478,6 +479,7 @@ export type Database = {
           day_start_minute?: number;
           grid_step_minutes?: number;
           locale?: string;
+          norm_start_date?: string | null;
           theme?: string;
           user_id: string;
           week_start?: number;
@@ -490,6 +492,7 @@ export type Database = {
           day_start_minute?: number;
           grid_step_minutes?: number;
           locale?: string;
+          norm_start_date?: string | null;
           theme?: string;
           user_id?: string;
           week_start?: number;

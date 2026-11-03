@@ -2,6 +2,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryClient,
   type QueryKey,
 } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
@@ -120,6 +121,16 @@ function entriesPrefix(ctx: MutationCtx): QueryKey {
   return ["time-entries", ctx.workspaceId, ctx.userId];
 }
 
+/**
+ * Інвалідація після будь-якої мутації записів: діапазони самих записів +
+ * «легкий» запит сумарних хвилин (`useWorkedMinutes`), з якого рахується
+ * накопичений баланс норми.
+ */
+function invalidateEntries(qc: QueryClient, ctx: MutationCtx) {
+  qc.invalidateQueries({ queryKey: entriesPrefix(ctx) });
+  qc.invalidateQueries({ queryKey: ["worked-minutes"] });
+}
+
 export function useCreateEntry(ctx: MutationCtx) {
   const qc = useQueryClient();
   return useMutation({
@@ -142,7 +153,7 @@ export function useCreateEntry(ctx: MutationCtx) {
       return toDomain(data as EntryRow);
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: entriesPrefix(ctx) });
+      invalidateEntries(qc, ctx);
     },
   });
 }
@@ -187,7 +198,7 @@ export function useUpdateEntry(ctx: MutationCtx) {
       if (context?.prev) qc.setQueryData(ctx.queryKey, context.prev);
     },
     onSettled: () => {
-      qc.invalidateQueries({ queryKey: entriesPrefix(ctx) });
+      invalidateEntries(qc, ctx);
     },
   });
 }
@@ -225,7 +236,7 @@ export function useBulkCreateEntries(ctx: MutationCtx) {
       return { created, skipped };
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: entriesPrefix(ctx) });
+      invalidateEntries(qc, ctx);
     },
   });
 }
@@ -255,7 +266,7 @@ export function useDeleteEntry(ctx: MutationCtx) {
       if (context?.prev) qc.setQueryData(ctx.queryKey, context.prev);
     },
     onSettled: () => {
-      qc.invalidateQueries({ queryKey: entriesPrefix(ctx) });
+      invalidateEntries(qc, ctx);
     },
   });
 }

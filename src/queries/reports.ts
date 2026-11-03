@@ -106,3 +106,43 @@ export function useReportEntriesAll(
     },
   });
 }
+
+/**
+ * Сумарно відпрацьовані хвилини користувача за період — для накопиченого
+ * балансу норми (беремо лише межі записів, без назв проєктів/задач, бо період
+ * може тягнутися на місяці). `crossWorkspace` — по всіх просторах користувача
+ * (RLS обмежує вибірку його членством), інакше — лише вказаний простір.
+ */
+export function useWorkedMinutes(
+  workspaceId: string | null,
+  userId: string | null,
+  fromISO: string | null,
+  toISO: string,
+  crossWorkspace = false,
+) {
+  return useQuery({
+    queryKey: [
+      "worked-minutes",
+      crossWorkspace ? "all" : workspaceId,
+      userId,
+      fromISO,
+      toISO,
+    ],
+    enabled: !!userId && !!fromISO && (crossWorkspace || !!workspaceId),
+    queryFn: async (): Promise<number> => {
+      let q = supabase
+        .from("time_entries")
+        .select("start_minute, end_minute")
+        .eq("user_id", userId!)
+        .gte("entry_date", fromISO!)
+        .lte("entry_date", toISO);
+      if (!crossWorkspace) q = q.eq("workspace_id", workspaceId!);
+      const { data, error } = await q;
+      if (error) throw error;
+      return (data as { start_minute: number; end_minute: number }[]).reduce(
+        (sum, r) => sum + (r.end_minute - r.start_minute),
+        0,
+      );
+    },
+  });
+}

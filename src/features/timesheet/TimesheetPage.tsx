@@ -44,6 +44,7 @@ import {
   type WeekStart,
 } from "@/lib/dates";
 import { plannedMinutes } from "@/lib/workhours";
+import { useNormBalance } from "@/hooks/useNormBalance";
 import { formatHours, intervalsOverlap } from "@/lib/time";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -175,7 +176,12 @@ export function TimesheetPage() {
 
   // Персональні вихідні (свято/відпустка) видимого діапазону — приглушують
   // колонку в заголовку й тілі сітки, зменшують норму у звітах.
-  const { data: dayOffs } = useDayOffs(workspaceId, effectiveUserId, fromISO, toISO);
+  const { data: dayOffs } = useDayOffs(
+    workspaceId,
+    effectiveUserId,
+    fromISO,
+    toISO,
+  );
   const dayOffSet = useMemo(
     () => new Set((dayOffs ?? []).map((d) => d.date)),
     [dayOffs],
@@ -196,11 +202,15 @@ export function TimesheetPage() {
   // ВЛАСНИХ годин: норма береться з налаштувань користувача, тож для чужого
   // таймшита сенсу не має. Запити місяця вимикаються, коли блок прихований.
   const monthShow = normMode !== "off" && !readOnly;
+  // Якщо в налаштуваннях задано дату початку відліку — показуємо накопичений
+  // баланс від неї до сьогодні (а не норму місяця): саме його «виводять у нуль»
+  // після перепрацювання. Порожня дата → хук віддає null і працює режим місяця.
+  const balance = useNormBalance(workspaceId, userId, { enabled: monthShow });
   const { from: monthFrom, to: monthTo } = useMemo(
     () => monthRangeISO(date),
     [date],
   );
-  const normUserId = monthShow ? userId : null;
+  const normUserId = monthShow && !balance ? userId : null;
   const { data: monthEntries } = useEntriesRange(
     workspaceId,
     normUserId,
@@ -214,12 +224,11 @@ export function TimesheetPage() {
     monthTo,
   );
   const monthNorm = useMemo(() => {
-    if (!monthShow || !settings) return null;
+    if (!monthShow || balance || !settings) return null;
     // «До сьогодні»: рахуємо норму (і відпрацьоване) лише по день сьогодні, поки
     // сьогодні всередині цього місяця; для минулих місяців — до кінця місяця.
     const today = todayISO();
-    const normTo =
-      normMode === "today" && today < monthTo ? today : monthTo;
+    const normTo = normMode === "today" && today < monthTo ? today : monthTo;
     const workedMin = (monthEntries ?? [])
       .filter((e) => e.entryDate <= normTo)
       .reduce((s, e) => s + (e.endMinute - e.startMinute), 0);
@@ -232,7 +241,16 @@ export function TimesheetPage() {
       offSet,
     );
     return { workedMin, plannedMin, normTo, diff: workedMin - plannedMin };
-  }, [monthShow, normMode, settings, monthEntries, monthDayOffs, monthFrom, monthTo]);
+  }, [
+    monthShow,
+    balance,
+    normMode,
+    settings,
+    monthEntries,
+    monthDayOffs,
+    monthFrom,
+    monthTo,
+  ]);
 
   const queryKey = entriesKey(workspaceId, effectiveUserId, fromISO, toISO);
   const mutationCtx = { workspaceId, userId, queryKey };
@@ -544,6 +562,31 @@ export function TimesheetPage() {
               {formatHours(totalMinutes)} {t("common.hours")}
             </span>
           </span>
+          {balance && (
+            <span
+              className="text-sm text-muted-foreground"
+              title={t("timesheet.balanceNormHint", {
+                worked: formatHours(balance.workedMin),
+                norm: formatHours(balance.plannedMin),
+                from: format(fromISODate(balance.from), "d MMM yyyy", {
+                  locale: uk,
+                }),
+                upto: format(fromISODate(balance.to), "d MMM", { locale: uk }),
+              })}
+            >
+              {t("timesheet.balanceNorm")}:{" "}
+              <span
+                className={`font-semibold ${
+                  balance.diff >= 0
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-destructive"
+                }`}
+              >
+                {balance.diff >= 0 ? "+" : "−"}
+                {formatHours(Math.abs(balance.diff))} {t("common.hours")}
+              </span>
+            </span>
+          )}
           {monthNorm && (
             <span
               className="text-sm text-muted-foreground"

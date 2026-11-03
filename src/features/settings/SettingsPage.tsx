@@ -12,11 +12,7 @@ import {
   useUpdateSettings,
   type SettingsInput,
 } from "@/queries/settings";
-import {
-  useDayOffs,
-  useRemoveDayOff,
-  useSetDayOff,
-} from "@/queries/dayOffs";
+import { useDayOffs, useRemoveDayOff, useSetDayOff } from "@/queries/dayOffs";
 import { ImportDialog } from "./ImportDialog";
 import { ChangePasswordCard } from "./ChangePasswordCard";
 import { TransferCard } from "./TransferCard";
@@ -122,6 +118,8 @@ function SettingsForm({ userId, settings, profile }: SettingsFormProps) {
     String(settings.workDayMinutes / 60),
   );
   const [workDays, setWorkDays] = useState<number[]>(settings.workDays);
+  // Порожній рядок = дата не задана (баланс не рахуємо).
+  const [normStart, setNormStart] = useState(settings.normStartDate ?? "");
 
   const startMinute = timeValueToMinutes(start);
   const endMinute = timeValueToMinutes(end);
@@ -135,9 +133,7 @@ function SettingsForm({ userId, settings, profile }: SettingsFormProps) {
 
   // Порядок днів для тоглів — від першого дня тижня (0=нд…6=сб).
   const dayOrder =
-    Number(weekStart) === 0
-      ? [0, 1, 2, 3, 4, 5, 6]
-      : [1, 2, 3, 4, 5, 6, 0];
+    Number(weekStart) === 0 ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 0];
 
   function toggleDay(d: number) {
     setWorkDays((prev) =>
@@ -155,6 +151,7 @@ function SettingsForm({ userId, settings, profile }: SettingsFormProps) {
       currency,
       workDayMinutes,
       workDays: [...workDays].sort((a, b) => a - b),
+      normStartDate: normStart || null,
     };
     try {
       await Promise.all([
@@ -294,9 +291,7 @@ function SettingsForm({ userId, settings, profile }: SettingsFormProps) {
             {t("settings.workNormHint")}
           </p>
           <div className="max-w-xs space-y-2">
-            <Label htmlFor="work-day-hours">
-              {t("settings.workDayHours")}
-            </Label>
+            <Label htmlFor="work-day-hours">{t("settings.workDayHours")}</Label>
             <Input
               id="work-day-hours"
               type="number"
@@ -332,6 +327,34 @@ function SettingsForm({ userId, settings, profile }: SettingsFormProps) {
                 );
               })}
             </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="norm-start-date">
+              {t("settings.normStartDate")}
+            </Label>
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                id="norm-start-date"
+                type="date"
+                className="max-w-[12rem]"
+                max={todayISO()}
+                value={normStart}
+                onChange={(e) => setNormStart(e.target.value)}
+              />
+              {normStart && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setNormStart("")}
+                >
+                  {t("settings.normStartClear")}
+                </Button>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {t("settings.normStartDateHint")}
+            </p>
           </div>
         </CardContent>
       </Card>
