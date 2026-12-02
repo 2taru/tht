@@ -280,6 +280,14 @@ Supabase CLI підключено як dev-залежність (`pnpm exec supa
   в стовпчик, бо `type=date`/`type=time` не влазять у 150px); рядки фільтрів —
   `grid grid-cols-2 gap-2 sm:flex sm:flex-wrap`, а контроли в них —
   `w-full sm:w-40`. Перевіряй на 375px.
+- **Підпис поля — завжди `components/ui/label`**, не голий `<label>`: він
+  інлайновий, тож у flex-рядку з `space-y-1` стає збоку від інпута й накладається
+  на нього. Якщо поле має фіксовану ширину — ширину став на ОБГОРТКУ
+  (`w-40 shrink-0`), а інпуту давай `w-full`.
+- **Руйнівне підтвердження — `<AlertDialogAction variant="destructive">`**, а не
+  ручні `bg-destructive …` класи: `AlertDialogAction` рендериться через
+  `<Button asChild>`, і класи з `className` НЕ мерджаться з класами варіанта
+  (Slot їх просто конкатенує) — перемагає `bg-primary`.
 - **`CardHeader` — це grid**, тож горизонтальне центрування вмісту дає
   `justify-items-center`, а не `items-center` (інакше логотип лишається ліворуч).
 - **Повідомлення валідації — через i18n**: zod-схема зберігає КЛЮЧ

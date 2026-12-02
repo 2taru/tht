@@ -569,26 +569,36 @@ export function ReportsPage() {
         </Dialog>
 
         <div className="flex flex-wrap items-end gap-3">
-          <div className="space-y-1">
-            <label className="text-xs text-muted-foreground">
+          {/* Обгортка має власну ширину: інакше інлайновий підпис і поле
+              накладаються (поле ширше за батьківський flex-елемент). */}
+          <div className="w-40 shrink-0 space-y-1">
+            <Label
+              htmlFor="report-from"
+              className="text-xs text-muted-foreground"
+            >
               {t("reports.from")}
-            </label>
+            </Label>
             <Input
+              id="report-from"
               type="date"
               value={from}
               onChange={(e) => setRange(e.target.value, to)}
-              className="w-40"
+              className="w-full"
             />
           </div>
-          <div className="space-y-1">
-            <label className="text-xs text-muted-foreground">
+          <div className="w-40 shrink-0 space-y-1">
+            <Label
+              htmlFor="report-to"
+              className="text-xs text-muted-foreground"
+            >
               {t("reports.to")}
-            </label>
+            </Label>
             <Input
+              id="report-to"
               type="date"
               value={to}
               onChange={(e) => setRange(from, e.target.value)}
-              className="w-40"
+              className="w-full"
             />
           </div>
           <Button variant="secondary" onClick={presetWeek}>
@@ -690,6 +700,8 @@ export function ReportsPage() {
                       />
                       <Tooltip
                         {...CHART_TOOLTIP}
+                        // Назва серії порожня — без separator вийшло б ": 2 год".
+                        separator=""
                         formatter={(v) => [
                           `${formatHours(Number(v) * 60)} ${t("common.hours")}`,
                           "",

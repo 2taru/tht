@@ -4,7 +4,7 @@ import { m } from "motion/react";
 import { contentEnter } from "@/lib/motion";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PageSkeleton } from "@/components/PageSkeleton";
 
 export function AppShell() {
   const location = useLocation();
@@ -24,7 +24,7 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar collapsed={collapsed} onToggleSidebar={toggleSidebar} />
         <main className="flex-1 overflow-auto p-3 sm:p-6">
-          <Suspense fallback={<Skeleton className="h-full min-h-96 w-full" />}>
+          <Suspense fallback={<PageSkeleton />}>
             {/* Без exit-анімації (mode="wait" додавав мертвий час на кожну
                 навігацію): стара сторінка зникає одразу, нова м'яко входить. */}
             <m.div key={location.pathname} {...contentEnter} className="h-full">

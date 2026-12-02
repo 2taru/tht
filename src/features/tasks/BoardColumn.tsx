@@ -60,7 +60,7 @@ export function BoardColumn({
           ))}
         </SortableContext>
         {tasks.length === 0 && (
-          <div className="flex flex-1 items-center justify-center rounded-md border border-dashed p-4 text-center text-xs text-muted-foreground">
+          <div className="rounded-md border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
             {t("tasks.emptyColumn")}
           </div>
         )}

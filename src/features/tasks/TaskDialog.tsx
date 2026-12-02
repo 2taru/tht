@@ -229,21 +229,39 @@ function TaskForm({
 
         <div className="space-y-2">
           <Label>{t("tasks.dates")}</Label>
+          {/* Два однакові `dd.mm.yyyy` без підписів не розрізнити — тому в
+              кожного поля свій видимий лейбл, а не лише aria-label. */}
           <div className="grid gap-3 sm:grid-cols-2">
-            <Input
-              type="date"
-              aria-label={t("tasks.startDate")}
-              max={dueDate || undefined}
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-            />
-            <Input
-              type="date"
-              aria-label={t("tasks.dueDate")}
-              min={startDate || undefined}
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-            />
+            <div className="space-y-1">
+              <Label
+                htmlFor="task-start-date"
+                className="text-xs font-normal text-muted-foreground"
+              >
+                {t("tasks.startDate")}
+              </Label>
+              <Input
+                id="task-start-date"
+                type="date"
+                max={dueDate || undefined}
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label
+                htmlFor="task-due-date"
+                className="text-xs font-normal text-muted-foreground"
+              >
+                {t("tasks.dueDate")}
+              </Label>
+              <Input
+                id="task-due-date"
+                type="date"
+                min={startDate || undefined}
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+              />
+            </div>
           </div>
           <p className="text-xs text-muted-foreground">
             {t("tasks.datesHint")}

@@ -81,6 +81,11 @@ export function LabelPicker({
       </PopoverTrigger>
       <PopoverContent className="w-64 p-2" align="start">
         <div className="max-h-48 space-y-0.5 overflow-y-auto">
+          {labels.length === 0 && (
+            <p className="px-2 py-3 text-center text-xs text-muted-foreground">
+              {t("tasks.noLabels")}
+            </p>
+          )}
           {labels.map((l) => {
             const on = selected.includes(l.id);
             return (
