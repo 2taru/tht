@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { isValidHex } from "@/lib/color";
+import { isValidHex, readableTextColor } from "@/lib/color";
 import { Input } from "@/components/ui/input";
 
 const PRESETS = [
@@ -35,13 +35,18 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
               type="button"
               onClick={() => onChange(color)}
               className={cn(
-                "flex size-7 cursor-pointer items-center justify-center rounded-full outline-none ring-offset-2 ring-offset-background transition hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring",
+                "flex size-7 cursor-pointer items-center justify-center rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,0.15)] outline-none ring-offset-2 ring-offset-background transition hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring",
                 selected && "ring-2 ring-ring",
               )}
               style={{ backgroundColor: color }}
               aria-label={color}
             >
-              {selected && <Check className="size-4 text-white" />}
+              {selected && (
+                <Check
+                  className="size-4"
+                  style={{ color: readableTextColor(color) }}
+                />
+              )}
             </button>
           );
         })}

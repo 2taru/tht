@@ -37,6 +37,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ColorDot } from "@/components/ColorDot";
 
 /** Чернетка нового запису (з drag) або наявний запис для редагування. */
 export interface EntryDraft {
@@ -211,10 +212,7 @@ function EntryForm({
                 {options.map((p) => (
                   <SelectItem key={p.id} value={p.id}>
                     <span className="flex items-center gap-2">
-                      <span
-                        className="size-3 rounded-full"
-                        style={{ backgroundColor: p.color }}
-                      />
+                      <ColorDot color={p.color} className="size-3" />
                       {p.name}
                     </span>
                   </SelectItem>

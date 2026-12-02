@@ -76,6 +76,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/responsive-dialog";
+import { contrastEdgeColor } from "@/lib/color";
+import { ColorDot } from "@/components/ColorDot";
 import { TimeAxis } from "./TimeAxis";
 import { DayColumn } from "./DayColumn";
 import { EntryDialog, type EntryDraft } from "./EntryDialog";
@@ -750,12 +752,13 @@ export function TimesheetPage() {
                     key={pid}
                     variant="outline"
                     className="gap-1.5"
-                    style={{ borderColor: p?.color }}
+                    style={{
+                      borderColor: p?.color
+                        ? contrastEdgeColor(p.color)
+                        : undefined,
+                    }}
                   >
-                    <span
-                      className="size-2 rounded-full"
-                      style={{ backgroundColor: p?.color ?? "#64748b" }}
-                    />
+                    <ColorDot color={p?.color} className="size-2" />
                     {p?.name ?? "—"}: {formatHours(minutes)}
                   </Badge>
                 );

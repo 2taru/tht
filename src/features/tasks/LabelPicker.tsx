@@ -10,6 +10,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { ColorDot } from "@/components/ColorDot";
+import { LabelPill } from "./LabelPill";
 
 const NEW_LABEL_COLORS = [
   "#dc2626",
@@ -67,13 +69,7 @@ export function LabelPicker({
           {selectedLabels.length > 0 ? (
             <span className="flex flex-wrap gap-1">
               {selectedLabels.map((l) => (
-                <span
-                  key={l.id}
-                  className="rounded-full px-1.5 py-0.5 text-[10px] font-medium text-white"
-                  style={{ backgroundColor: l.color }}
-                >
-                  {l.name}
-                </span>
+                <LabelPill key={l.id} name={l.name} color={l.color} />
               ))}
             </span>
           ) : (
@@ -94,10 +90,7 @@ export function LabelPicker({
                 onClick={() => toggle(l.id)}
                 className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent focus-visible:bg-accent"
               >
-                <span
-                  className="size-3 rounded-full"
-                  style={{ backgroundColor: l.color }}
-                />
+                <ColorDot color={l.color} className="size-3" />
                 <span className="flex-1 text-left">{l.name}</span>
                 {on && <Check className="size-4" />}
               </button>

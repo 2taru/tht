@@ -12,6 +12,9 @@ import { classifyDue } from "@/lib/dueDate";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { contrastEdgeColor } from "@/lib/color";
+import { ColorDot } from "@/components/ColorDot";
+import { LabelPill } from "./LabelPill";
 import { priorityClasses, priorityLabelKey } from "./taskMeta";
 
 interface TaskCardProps {
@@ -70,12 +73,9 @@ export function TaskCard({
               <Badge
                 variant="outline"
                 className="gap-1"
-                style={{ borderColor: project.color }}
+                style={{ borderColor: contrastEdgeColor(project.color) }}
               >
-                <span
-                  className="size-2 rounded-full"
-                  style={{ backgroundColor: project.color }}
-                />
+                <ColorDot color={project.color} className="size-2" />
                 {project.name}
               </Badge>
             )}
@@ -124,13 +124,7 @@ export function TaskCard({
           {task.labels.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {task.labels.map((l) => (
-                <span
-                  key={l.id}
-                  className="rounded-full px-1.5 py-0.5 text-[10px] font-medium text-white"
-                  style={{ backgroundColor: l.color }}
-                >
-                  {l.name}
-                </span>
+                <LabelPill key={l.id} name={l.name} color={l.color} />
               ))}
             </div>
           )}

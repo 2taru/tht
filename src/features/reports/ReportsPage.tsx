@@ -66,6 +66,7 @@ import {
   DialogTitle,
 } from "@/components/ui/responsive-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ColorDot } from "@/components/ColorDot";
 
 function defaultRange() {
   const now = new Date();
@@ -91,6 +92,20 @@ function reportFilename(
   const slug = projectName ? projectSlug(projectName) : "";
   return `tht-${slug ? `${slug}-` : ""}${from}_${to}.${ext}`;
 }
+
+/** Спільні стилі тултіпа recharts — щоб у темній темі не був білий прямокутник. */
+const CHART_TOOLTIP = {
+  contentStyle: {
+    background: "var(--popover)",
+    color: "var(--popover-foreground)",
+    border: "1px solid var(--border)",
+    borderRadius: "calc(var(--radius) - 2px)",
+    boxShadow: "0 4px 14px rgb(0 0 0 / 0.12)",
+    fontSize: 12,
+  },
+  itemStyle: { color: "var(--popover-foreground)" },
+  labelStyle: { color: "var(--muted-foreground)", marginBottom: 2 },
+} as const;
 
 export function ReportsPage() {
   const { t } = useTranslation();
@@ -333,11 +348,7 @@ export function ReportsPage() {
   // (лише вони й вплинули на норму) — для підпису під кількістю днів.
   const offCountInWorkDays = [...offSet].filter((iso) => {
     const dt = fromISODate(iso);
-    return (
-      iso >= from &&
-      iso <= to &&
-      workDays.includes(dt.getDay())
-    );
+    return iso >= from && iso <= to && workDays.includes(dt.getDay());
   }).length;
   const planDiffMin = totalMinutes - plannedMin;
   // Накопичений баланс від дати відліку з налаштувань до сьогодні (незалежно
@@ -415,7 +426,8 @@ export function ReportsPage() {
     const totalRow: XlsxCell[] = new Array(taskHeader.length).fill("");
     totalRow[catCol] = t("reports.total");
     totalRow[hoursCol] = hours(totalMinutes);
-    if (hasBillable) totalRow[taskHeader.length - 1] = Number(totalAmount.toFixed(2));
+    if (hasBillable)
+      totalRow[taskHeader.length - 1] = Number(totalAmount.toFixed(2));
 
     const taskSheetRows = [taskHeader, ...taskRows, totalRow];
     const taskColWidths = taskHeader.map((h, i) =>
@@ -447,7 +459,10 @@ export function ReportsPage() {
                 fromCol: 0,
                 fromRow: dataLastRow + 2,
                 toCol: Math.max(6, taskHeader.length + 2),
-                toRow: dataLastRow + 2 + Math.min(24, Math.max(10, groups.length + 3)),
+                toRow:
+                  dataLastRow +
+                  2 +
+                  Math.min(24, Math.max(10, groups.length + 3)),
               },
             }
           : undefined,
@@ -493,431 +508,447 @@ export function ReportsPage() {
   return (
     <div className="mx-auto flex h-full max-w-4xl flex-col">
       <div className="space-y-3 pb-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t("reports.title")}</h1>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            onClick={handleExportCsv}
-            disabled={viewRows.length === 0}
-          >
-            <Download className="size-4" />
-            {t("reports.export")}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => setExcelDialogOpen(true)}
-            disabled={viewRows.length === 0}
-          >
-            <Download className="size-4" />
-            {t("reports.exportExcel")}
-          </Button>
-        </div>
-      </div>
-
-      <Dialog open={excelDialogOpen} onOpenChange={setExcelDialogOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t("reports.excelOptionsTitle")}</DialogTitle>
-            <DialogDescription>
-              {t("reports.excelOptionsDesc")}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex items-center justify-between gap-4 py-2">
-            <Label htmlFor="split-desc" className="font-normal">
-              {t("reports.splitByDescription")}
-            </Label>
-            <Switch
-              id="split-desc"
-              checked={splitByDesc}
-              onCheckedChange={setSplitByDesc}
-            />
-          </div>
-          <DialogFooter>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h1 className="text-2xl font-semibold">{t("reports.title")}</h1>
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
-              onClick={() => setExcelDialogOpen(false)}
+              onClick={handleExportCsv}
+              disabled={viewRows.length === 0}
             >
-              {t("common.cancel")}
+              <Download className="size-4" />
+              {t("reports.export")}
             </Button>
             <Button
-              onClick={() => {
-                handleExportExcel(splitByDesc);
-                setExcelDialogOpen(false);
-              }}
+              variant="outline"
+              onClick={() => setExcelDialogOpen(true)}
+              disabled={viewRows.length === 0}
             >
               <Download className="size-4" />
               {t("reports.exportExcel")}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </div>
 
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1">
-          <label className="text-xs text-muted-foreground">
-            {t("reports.from")}
-          </label>
-          <Input
-            type="date"
-            value={from}
-            onChange={(e) => setRange(e.target.value, to)}
-            className="w-40"
-          />
-        </div>
-        <div className="space-y-1">
-          <label className="text-xs text-muted-foreground">
-            {t("reports.to")}
-          </label>
-          <Input
-            type="date"
-            value={to}
-            onChange={(e) => setRange(from, e.target.value)}
-            className="w-40"
-          />
-        </div>
-        <Button variant="secondary" onClick={presetWeek}>
-          {t("reports.thisWeek")}
-        </Button>
-        <Button variant="secondary" onClick={presetMonth}>
-          {t("reports.thisMonth")}
-        </Button>
-        {workspaces.length > 1 && (
-          <Select
-            value={scope}
-            onValueChange={(v) => setScope(v as "this" | "all")}
-          >
-            <SelectTrigger className="w-52">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="this">{t("reports.scopeThis")}</SelectItem>
-              <SelectItem value="all">{t("reports.scopeAll")}</SelectItem>
-            </SelectContent>
-          </Select>
-        )}
-        {scope === "this" && canSeeTeam && (members?.length ?? 0) > 1 && (
-          <Select value={memberSel} onValueChange={setMemberSel}>
-            <SelectTrigger className="w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="self">{t("team.you")}</SelectItem>
-              <SelectItem value="all">{t("reports.allMembers")}</SelectItem>
-              {(members ?? [])
-                .filter((m) => m.userId !== userId)
-                .map((m) => (
-                  <SelectItem key={m.userId} value={m.userId}>
-                    {m.displayName ?? "—"}
+        <Dialog open={excelDialogOpen} onOpenChange={setExcelDialogOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>{t("reports.excelOptionsTitle")}</DialogTitle>
+              <DialogDescription>
+                {t("reports.excelOptionsDesc")}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex items-center justify-between gap-4 py-2">
+              <Label htmlFor="split-desc" className="font-normal">
+                {t("reports.splitByDescription")}
+              </Label>
+              <Switch
+                id="split-desc"
+                checked={splitByDesc}
+                onCheckedChange={setSplitByDesc}
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setExcelDialogOpen(false)}
+              >
+                {t("common.cancel")}
+              </Button>
+              <Button
+                onClick={() => {
+                  handleExportExcel(splitByDesc);
+                  setExcelDialogOpen(false);
+                }}
+              >
+                <Download className="size-4" />
+                {t("reports.exportExcel")}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="space-y-1">
+            <label className="text-xs text-muted-foreground">
+              {t("reports.from")}
+            </label>
+            <Input
+              type="date"
+              value={from}
+              onChange={(e) => setRange(e.target.value, to)}
+              className="w-40"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs text-muted-foreground">
+              {t("reports.to")}
+            </label>
+            <Input
+              type="date"
+              value={to}
+              onChange={(e) => setRange(from, e.target.value)}
+              className="w-40"
+            />
+          </div>
+          <Button variant="secondary" onClick={presetWeek}>
+            {t("reports.thisWeek")}
+          </Button>
+          <Button variant="secondary" onClick={presetMonth}>
+            {t("reports.thisMonth")}
+          </Button>
+          {workspaces.length > 1 && (
+            <Select
+              value={scope}
+              onValueChange={(v) => setScope(v as "this" | "all")}
+            >
+              <SelectTrigger className="w-52">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="this">{t("reports.scopeThis")}</SelectItem>
+                <SelectItem value="all">{t("reports.scopeAll")}</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
+          {scope === "this" && canSeeTeam && (members?.length ?? 0) > 1 && (
+            <Select value={memberSel} onValueChange={setMemberSel}>
+              <SelectTrigger className="w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="self">{t("team.you")}</SelectItem>
+                <SelectItem value="all">{t("reports.allMembers")}</SelectItem>
+                {(members ?? [])
+                  .filter((m) => m.userId !== userId)
+                  .map((m) => (
+                    <SelectItem key={m.userId} value={m.userId}>
+                      {m.displayName ?? "—"}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+          )}
+          {projectOptions.length > 1 && (
+            <Select value={activeProject} onValueChange={setProjectSel}>
+              <SelectTrigger className="w-52">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("reports.allProjects")}</SelectItem>
+                {projectOptions.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.label}
                   </SelectItem>
                 ))}
-            </SelectContent>
-          </Select>
-        )}
-        {projectOptions.length > 1 && (
-          <Select value={activeProject} onValueChange={setProjectSel}>
-            <SelectTrigger className="w-52">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("reports.allProjects")}</SelectItem>
-              {projectOptions.map((p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-        <div className="ml-auto text-sm text-muted-foreground">
-          {t("reports.total")}:{" "}
-          <span className="font-semibold text-foreground">
-            {formatHours(totalMinutes)} {t("common.hours")}
-          </span>
+              </SelectContent>
+            </Select>
+          )}
+          <div className="ml-auto text-sm text-muted-foreground">
+            {t("reports.total")}:{" "}
+            <span className="font-semibold text-foreground">
+              {formatHours(totalMinutes)} {t("common.hours")}
+            </span>
+          </div>
         </div>
-      </div>
       </div>
 
       <div className="min-h-0 flex-1 space-y-6 overflow-auto">
-      {scope === "all" && (
-        <p className="w-full text-xs text-muted-foreground">
-          {t("reports.allWorkspacesHint")}
-        </p>
-      )}
+        {scope === "all" && (
+          <p className="w-full text-xs text-muted-foreground">
+            {t("reports.allWorkspacesHint")}
+          </p>
+        )}
 
-      {isLoading ? (
-        <Skeleton className="h-80 w-full" />
-      ) : viewRows.length === 0 ? (
-        <EmptyState>{t("reports.empty")}</EmptyState>
-      ) : (
-        <m.div {...contentEnter} className="space-y-6">
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  {t("reports.byDay")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={260}>
-                  <BarChart data={byDay}>
-                    <XAxis
-                      dataKey="date"
-                      fontSize={11}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <YAxis
-                      fontSize={11}
-                      tickLine={false}
-                      axisLine={false}
-                      width={28}
-                    />
-                    <Tooltip
-                      formatter={(v) => [
-                        `${formatHours(Number(v) * 60)} ${t("common.hours")}`,
-                        "",
-                      ]}
-                      cursor={{ fill: "rgba(0,0,0,0.05)" }}
-                    />
-                    <Bar
-                      dataKey="hours"
-                      fill="var(--chart-1)"
-                      radius={[4, 4, 0, 0]}
-                      maxBarSize={56}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  {t("reports.byProject")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={260}>
-                  <PieChart>
-                    <Pie
-                      data={byProject}
-                      dataKey="minutes"
-                      nameKey="name"
-                      innerRadius={55}
-                      outerRadius={95}
-                      paddingAngle={2}
-                    >
-                      {byProject.map((p) => (
-                        <Cell key={p.id} fill={p.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(v, name) => [
-                        `${formatHours(Number(v))} ${t("common.hours")}`,
-                        String(name),
-                      ]}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-          </div>
-
-          {teamWide && byMember.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  {t("reports.byMember")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="divide-y">
-                  {byMember.map((m) => (
-                    <div key={m.uid} className="flex items-center gap-3 py-2">
-                      <span className="flex-1 truncate">{m.name}</span>
-                      <span className="w-24 text-right font-medium">
-                        {formatHours(m.minutes)} {t("common.hours")}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {scope === "all" && byWorkspace.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  {t("reports.byWorkspace")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="divide-y">
-                  {byWorkspace.map((ws) => (
-                    <div key={ws.wsId} className="flex items-center gap-3 py-2">
-                      <span className="flex-1 truncate">{ws.name}</span>
-                      <span className="w-24 text-right font-medium">
-                        {formatHours(ws.minutes)} {t("common.hours")}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">
-                {t("reports.summary")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="divide-y">
-                {byProject.map((p) => (
-                  <div key={p.id} className="flex items-center gap-3 py-2">
-                    <span
-                      className="size-3 rounded-full"
-                      style={{ backgroundColor: p.color }}
-                    />
-                    <span className="flex-1">
-                      {scope === "all"
-                        ? `${p.name} · ${workspaceNameMap.get(p.workspaceId) ?? "—"}`
-                        : p.name}
-                    </span>
-                    {hasBillable && (
-                      <span className="w-28 text-right text-muted-foreground">
-                        {p.rate != null
-                          ? formatMoney(
-                              billableAmount(p.minutes, p.rate),
-                              currency,
-                            )
-                          : "—"}
-                      </span>
-                    )}
-                    <span className="w-24 text-right font-medium">
-                      {formatHours(p.minutes)} {t("common.hours")}
-                    </span>
-                  </div>
-                ))}
-                <div className="flex items-center gap-3 py-2 font-semibold">
-                  <span className="flex-1 pl-6">{t("reports.total")}</span>
-                  {hasBillable && (
-                    <span className="w-28 text-right">
-                      {formatMoney(totalAmount, currency)}
-                    </span>
-                  )}
-                  <span className="w-24 text-right">
-                    {formatHours(totalMinutes)} {t("common.hours")}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {showPlan && settings && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">{t("reports.plan")}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div>
-                    <div className="text-xs text-muted-foreground">
-                      {t("reports.planWorked")}
-                    </div>
-                    <div className="text-xl font-semibold">
-                      {formatHours(totalMinutes)} {t("common.hours")}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground">
-                      {t("reports.planNorm")}
-                    </div>
-                    <div className="text-xl font-semibold">
-                      {formatHours(plannedMin)} {t("common.hours")}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {t("reports.planWorkDays", { count: workDayCount })}
-                    </div>
-                    {offCountInWorkDays > 0 && (
-                      <div className="text-xs text-muted-foreground">
-                        {t("reports.planDaysOff", {
-                          count: offCountInWorkDays,
-                        })}
-                      </div>
-                    )}
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground">
-                      {t("reports.planDiff")}
-                    </div>
-                    <div
-                      className={`text-xl font-semibold ${
-                        planDiffMin >= 0
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-destructive"
-                      }`}
-                    >
-                      {planDiffMin >= 0 ? "+" : "−"}
-                      {formatHours(Math.abs(planDiffMin))} {t("common.hours")}
-                    </div>
-                  </div>
-                </div>
-                {plannedMin > 0 && (
-                  <div>
-                    <div className="h-2 overflow-hidden rounded-full bg-muted">
-                      <div
-                        className={`h-full rounded-full ${
-                          totalMinutes >= plannedMin
-                            ? "bg-emerald-500"
-                            : "bg-[var(--chart-1)]"
-                        }`}
-                        style={{
-                          width: `${Math.min(100, Math.round((totalMinutes / plannedMin) * 100))}%`,
+        {isLoading ? (
+          <Skeleton className="h-80 w-full" />
+        ) : viewRows.length === 0 ? (
+          <EmptyState>{t("reports.empty")}</EmptyState>
+        ) : (
+          <m.div {...contentEnter} className="space-y-6">
+            <div className="grid gap-4 lg:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">
+                    {t("reports.byDay")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={260}>
+                    <BarChart data={byDay}>
+                      <XAxis
+                        dataKey="date"
+                        fontSize={11}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+                      <YAxis
+                        fontSize={11}
+                        tickLine={false}
+                        axisLine={false}
+                        width={28}
+                      />
+                      <Tooltip
+                        {...CHART_TOOLTIP}
+                        formatter={(v) => [
+                          `${formatHours(Number(v) * 60)} ${t("common.hours")}`,
+                          "",
+                        ]}
+                        cursor={{
+                          fill: "color-mix(in srgb, var(--foreground) 8%, transparent)",
                         }}
                       />
-                    </div>
-                    <div className="mt-1 text-right text-xs text-muted-foreground">
-                      {Math.round((totalMinutes / plannedMin) * 100)}%
-                    </div>
+                      <Bar
+                        dataKey="hours"
+                        fill="var(--chart-1)"
+                        radius={[4, 4, 0, 0]}
+                        maxBarSize={56}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">
+                    {t("reports.byProject")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={260}>
+                    <PieChart>
+                      <Pie
+                        data={byProject}
+                        dataKey="minutes"
+                        nameKey="name"
+                        innerRadius={55}
+                        outerRadius={95}
+                        paddingAngle={2}
+                      >
+                        {byProject.map((p) => (
+                          <Cell
+                            key={p.id}
+                            fill={p.color}
+                            stroke="var(--card)"
+                            strokeWidth={2}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        {...CHART_TOOLTIP}
+                        formatter={(v, name) => [
+                          `${formatHours(Number(v))} ${t("common.hours")}`,
+                          String(name),
+                        ]}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
+
+            {teamWide && byMember.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">
+                    {t("reports.byMember")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="divide-y">
+                    {byMember.map((m) => (
+                      <div key={m.uid} className="flex items-center gap-3 py-2">
+                        <span className="flex-1 truncate">{m.name}</span>
+                        <span className="w-24 text-right font-medium">
+                          {formatHours(m.minutes)} {t("common.hours")}
+                        </span>
+                      </div>
+                    ))}
                   </div>
-                )}
-                {balance && (
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t pt-3 text-sm">
-                    <span className="text-muted-foreground">
-                      {t("reports.planBalance", {
-                        from: format(fromISODate(balance.from), "d MMM yyyy", {
-                          locale: uk,
-                        }),
-                      })}
-                      :
-                    </span>
-                    <span
-                      className={`font-semibold ${
-                        balance.diff >= 0
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-destructive"
-                      }`}
-                    >
-                      {balance.diff >= 0 ? "+" : "−"}
-                      {formatHours(Math.abs(balance.diff))} {t("common.hours")}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {t("reports.planBalanceDetail", {
-                        worked: formatHours(balance.workedMin),
-                        norm: formatHours(balance.plannedMin),
-                      })}
+                </CardContent>
+              </Card>
+            )}
+
+            {scope === "all" && byWorkspace.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">
+                    {t("reports.byWorkspace")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="divide-y">
+                    {byWorkspace.map((ws) => (
+                      <div
+                        key={ws.wsId}
+                        className="flex items-center gap-3 py-2"
+                      >
+                        <span className="flex-1 truncate">{ws.name}</span>
+                        <span className="w-24 text-right font-medium">
+                          {formatHours(ws.minutes)} {t("common.hours")}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">
+                  {t("reports.summary")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="divide-y">
+                  {byProject.map((p) => (
+                    <div key={p.id} className="flex items-center gap-3 py-2">
+                      <ColorDot color={p.color} className="size-3" />
+                      <span className="flex-1">
+                        {scope === "all"
+                          ? `${p.name} · ${workspaceNameMap.get(p.workspaceId) ?? "—"}`
+                          : p.name}
+                      </span>
+                      {hasBillable && (
+                        <span className="w-28 text-right text-muted-foreground">
+                          {p.rate != null
+                            ? formatMoney(
+                                billableAmount(p.minutes, p.rate),
+                                currency,
+                              )
+                            : "—"}
+                        </span>
+                      )}
+                      <span className="w-24 text-right font-medium">
+                        {formatHours(p.minutes)} {t("common.hours")}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="flex items-center gap-3 py-2 font-semibold">
+                    <span className="flex-1 pl-6">{t("reports.total")}</span>
+                    {hasBillable && (
+                      <span className="w-28 text-right">
+                        {formatMoney(totalAmount, currency)}
+                      </span>
+                    )}
+                    <span className="w-24 text-right">
+                      {formatHours(totalMinutes)} {t("common.hours")}
                     </span>
                   </div>
-                )}
+                </div>
               </CardContent>
             </Card>
-          )}
-        </m.div>
-      )}
+
+            {showPlan && settings && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">
+                    {t("reports.plan")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div>
+                      <div className="text-xs text-muted-foreground">
+                        {t("reports.planWorked")}
+                      </div>
+                      <div className="text-xl font-semibold">
+                        {formatHours(totalMinutes)} {t("common.hours")}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">
+                        {t("reports.planNorm")}
+                      </div>
+                      <div className="text-xl font-semibold">
+                        {formatHours(plannedMin)} {t("common.hours")}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {t("reports.planWorkDays", { count: workDayCount })}
+                      </div>
+                      {offCountInWorkDays > 0 && (
+                        <div className="text-xs text-muted-foreground">
+                          {t("reports.planDaysOff", {
+                            count: offCountInWorkDays,
+                          })}
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">
+                        {t("reports.planDiff")}
+                      </div>
+                      <div
+                        className={`text-xl font-semibold ${
+                          planDiffMin >= 0
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-destructive"
+                        }`}
+                      >
+                        {planDiffMin >= 0 ? "+" : "−"}
+                        {formatHours(Math.abs(planDiffMin))} {t("common.hours")}
+                      </div>
+                    </div>
+                  </div>
+                  {plannedMin > 0 && (
+                    <div>
+                      <div className="h-2 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className={`h-full rounded-full ${
+                            totalMinutes >= plannedMin
+                              ? "bg-emerald-500"
+                              : "bg-[var(--chart-1)]"
+                          }`}
+                          style={{
+                            width: `${Math.min(100, Math.round((totalMinutes / plannedMin) * 100))}%`,
+                          }}
+                        />
+                      </div>
+                      <div className="mt-1 text-right text-xs text-muted-foreground">
+                        {Math.round((totalMinutes / plannedMin) * 100)}%
+                      </div>
+                    </div>
+                  )}
+                  {balance && (
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t pt-3 text-sm">
+                      <span className="text-muted-foreground">
+                        {t("reports.planBalance", {
+                          from: format(
+                            fromISODate(balance.from),
+                            "d MMM yyyy",
+                            {
+                              locale: uk,
+                            },
+                          ),
+                        })}
+                        :
+                      </span>
+                      <span
+                        className={`font-semibold ${
+                          balance.diff >= 0
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-destructive"
+                        }`}
+                      >
+                        {balance.diff >= 0 ? "+" : "−"}
+                        {formatHours(Math.abs(balance.diff))}{" "}
+                        {t("common.hours")}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {t("reports.planBalanceDetail", {
+                          worked: formatHours(balance.workedMin),
+                          norm: formatHours(balance.plannedMin),
+                        })}
+                      </span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+          </m.div>
+        )}
       </div>
     </div>
   );

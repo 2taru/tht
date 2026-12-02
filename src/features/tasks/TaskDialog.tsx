@@ -45,6 +45,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ColorDot } from "@/components/ColorDot";
 import { LabelPicker } from "./LabelPicker";
 import {
   PRIORITIES,
@@ -217,10 +218,7 @@ function TaskForm({
               {activeProjects.map((p) => (
                 <SelectItem key={p.id} value={p.id}>
                   <span className="flex items-center gap-2">
-                    <span
-                      className="size-3 rounded-full"
-                      style={{ backgroundColor: p.color }}
-                    />
+                    <ColorDot color={p.color} className="size-3" />
                     {p.name}
                   </span>
                 </SelectItem>

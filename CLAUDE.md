@@ -263,6 +263,15 @@ Supabase CLI підключено як dev-залежність (`pnpm exec supa
   focus-таргети — `rounded-sm`; беджі/пігулки/аватари/дотики — `rounded-full`.
   Empty-state — `rounded-lg border border-dashed p-8 text-center text-muted-foreground`.
   Анімації появи — `m.*` із tween `duration: 0.15`; інтерактивні — spring.
+- **Користувацькі кольори (проєкти/мітки) — ніколи з хардкод-текстом `text-white`.**
+  Колір підпису поверх такого тла бери з `readableTextColor()` (`src/lib/color.ts` —
+  WCAG-контраст, темне чорнило на жовтому/лимонному, біле на індиго), а для декору
+  всередині блока — `isLightColor()` (ринги, hover-brightness) чи `bg-current/*`.
+  Рамку/акцент на користувацькому кольорі — через `contrastEdgeColor()` (змішування
+  з `--foreground`, тож видно в обох темах). Кружечок кольору — спільний
+  `components/ColorDot.tsx` (має кільце, щоб білі кольори не зникали), пігулка
+  мітки — `features/tasks/LabelPill.tsx`. Тултіпи recharts — зі `CHART_TOOLTIP`
+  (токени popover), інакше в темній темі білий прямокутник.
 - **Ширина сторінок:** центровані сторінки (звіти/налаштування/проєкти/команда) —
   єдиний контейнер `mx-auto max-w-4xl space-y-6` (щоб поля по ширині збігалися між
   сторінками). Робочі поверхні (таймшит/задачі) — full-bleed `flex h-full flex-col gap-4`.
@@ -303,3 +312,8 @@ Supabase CLI підключено як dev-залежність (`pnpm exec supa
 - Працюй по фазах із дорожньої карти (`PLAN.md` розділ 18); не тягни пост-MVP
   (команди, мобілка, білінг, імпорт) у MVP без потреби.
 - Після значущих змін онови відповідні розділи `PLAN.md` і цей файл.
+
+<!-- claude-reflect: learned rules (saved from the band; edit freely) -->
+## Learned rules
+- Test against the production Supabase database (no local DB exists), delete test data afterward, and do not install Supabase locally for testing.
+<!-- end claude-reflect -->

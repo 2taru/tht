@@ -15,6 +15,8 @@ import {
   snapToStep,
 } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { isLightColor, readableTextColor } from "@/lib/color";
+import { ColorDot } from "@/components/ColorDot";
 import {
   Tooltip,
   TooltipContent,
@@ -83,6 +85,10 @@ export function EntryBlock({
   const rawHeight = (entry.endMinute - entry.startMinute) * pxPerMin;
   const heightPx = Math.max(rawHeight - GAP, 6);
   const color = project?.color ?? "#64748b";
+  // Текст і декор підлаштовуються під яскравість кольору проєкту: на світлих
+  // (лимонний, бірюзовий) білий текст нечитабельний.
+  const ink = readableTextColor(color);
+  const onLight = isLightColor(color);
 
   const desc = entry.description?.trim() ?? "";
   const hasDesc = desc.length > 0;
@@ -240,9 +246,11 @@ export function EntryBlock({
       onClick={readOnly ? undefined : handleClick}
       onKeyDown={readOnly ? undefined : handleKeyDown}
       className={cn(
-        "absolute inset-x-1 overflow-hidden rounded-md border-l-4 px-2 py-1 text-xs text-white shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70",
-        !readOnly && "hover:brightness-110",
-        moving ? "z-30 opacity-90 shadow-lg ring-2 ring-white/70" : "z-10",
+        "absolute inset-x-1 overflow-hidden rounded-md border-l-4 px-2 py-1 text-xs shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-inset",
+        onLight ? "focus-visible:ring-black/50" : "focus-visible:ring-white/70",
+        !readOnly && (onLight ? "hover:brightness-95" : "hover:brightness-110"),
+        moving ? "z-30 opacity-90 shadow-lg ring-2" : "z-10",
+        moving && (onLight ? "ring-black/40" : "ring-white/70"),
         cursor,
       )}
       style={{
@@ -250,7 +258,8 @@ export function EntryBlock({
         height: heightPx,
         x: moving ? offsetX : 0,
         backgroundColor: color,
-        borderColor: "rgba(0,0,0,0.25)",
+        color: ink,
+        borderColor: onLight ? "rgba(0,0,0,0.18)" : "rgba(0,0,0,0.25)",
       }}
     >
       <div className="flex items-start justify-between gap-1 font-medium">
@@ -300,11 +309,7 @@ export function EntryBlock({
         >
           <div className="space-y-0.5">
             <div className="flex items-center gap-1.5 font-medium">
-              <span
-                aria-hidden
-                className="size-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: color }}
-              />
+              <ColorDot color={color} />
               <span className="min-w-0 break-words">
                 {project?.name ?? "—"}
               </span>
@@ -348,7 +353,7 @@ function ResizeGrip({ edge, active }: ResizeGripProps) {
   return (
     <m.span
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 mx-auto h-1 w-6 rounded-full bg-white/80 shadow-sm"
+      className="pointer-events-none absolute inset-x-0 mx-auto h-1 w-6 rounded-full bg-current/80 shadow-sm"
       style={isTop ? { top: 3 } : { bottom: 3 }}
       initial={false}
       animate={{ opacity: active ? 1 : 0, y: active ? 0 : isTop ? -3 : 3 }}

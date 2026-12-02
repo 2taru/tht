@@ -11,6 +11,9 @@ import { classifyDue } from "@/lib/dueDate";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/EmptyState";
+import { contrastEdgeColor } from "@/lib/color";
+import { ColorDot } from "@/components/ColorDot";
+import { LabelPill } from "./LabelPill";
 import { priorityClasses, priorityLabelKey, statusLabelKey } from "./taskMeta";
 import {
   columnLabelKey,
@@ -48,8 +51,10 @@ interface ColumnDef {
 }
 
 function dueDateLabel(tk: TaskWithLabels, t: Ctx["t"]): ReactNode {
-  const fmt = (iso: string) => format(fromISODate(iso), "d MMM", { locale: uk });
-  if (tk.startDate && tk.dueDate) return `${fmt(tk.startDate)} – ${fmt(tk.dueDate)}`;
+  const fmt = (iso: string) =>
+    format(fromISODate(iso), "d MMM", { locale: uk });
+  if (tk.startDate && tk.dueDate)
+    return `${fmt(tk.startDate)} – ${fmt(tk.dueDate)}`;
   if (tk.dueDate) return fmt(tk.dueDate);
   if (tk.startDate) return `${t("tasks.fromShort")} ${fmt(tk.startDate)}`;
   return "";
@@ -66,12 +71,9 @@ const COLUMN_DEFS: ColumnDef[] = [
         <Badge
           variant="outline"
           className="max-w-full gap-1"
-          style={{ borderColor: project.color }}
+          style={{ borderColor: contrastEdgeColor(project.color) }}
         >
-          <span
-            className="size-2 shrink-0 rounded-full"
-            style={{ backgroundColor: project.color }}
-          />
+          <ColorDot color={project.color} className="size-2" />
           <span className="truncate">{project.name}</span>
         </Badge>
       );
@@ -104,20 +106,15 @@ const COLUMN_DEFS: ColumnDef[] = [
       tk.labels.length > 0 ? (
         <div className="flex flex-wrap gap-1">
           {tk.labels.map((l) => (
-            <span
-              key={l.id}
-              className="rounded-full px-1.5 py-0.5 text-[10px] font-medium text-white"
-              style={{ backgroundColor: l.color }}
-            >
-              {l.name}
-            </span>
+            <LabelPill key={l.id} name={l.name} color={l.color} />
           ))}
         </div>
       ) : null,
   },
   {
     key: "description",
-    cellClass: "w-48 shrink-0 truncate text-xs text-muted-foreground max-lg:hidden",
+    cellClass:
+      "w-48 shrink-0 truncate text-xs text-muted-foreground max-lg:hidden",
     render: (tk) => tk.description ?? "",
   },
   {
@@ -183,7 +180,10 @@ export function TaskList({
         <div className="flex items-center gap-3 border-b bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground">
           <span className="min-w-0 flex-1">{t("tasks.titleField")}</span>
           {activeColumns.map((col) => (
-            <span key={col.key} className={cn(col.cellClass, "whitespace-nowrap")}>
+            <span
+              key={col.key}
+              className={cn(col.cellClass, "whitespace-nowrap")}
+            >
               {t(columnLabelKey[col.key])}
             </span>
           ))}

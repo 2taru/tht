@@ -32,6 +32,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ColorDot } from "@/components/ColorDot";
 
 interface ProjectRowProps {
   workspaceId: string | null;
@@ -82,10 +83,7 @@ export function ProjectRow({
 
   return (
     <div className="flex items-center gap-3 rounded-lg border p-3">
-      <span
-        className="size-4 shrink-0 rounded-full"
-        style={{ backgroundColor: project.color }}
-      />
+      <ColorDot color={project.color} className="size-4" />
       <button
         type="button"
         onClick={() => onEdit(project)}
