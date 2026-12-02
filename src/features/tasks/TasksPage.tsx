@@ -66,7 +66,11 @@ export function TasksPage() {
   const visibleTasks = useMemo(() => {
     return (tasks ?? []).filter((tk) => {
       if (assigneeF === "none" && tk.assigneeId) return false;
-      if (assigneeF !== "all" && assigneeF !== "none" && tk.assigneeId !== assigneeF)
+      if (
+        assigneeF !== "all" &&
+        assigneeF !== "none" &&
+        tk.assigneeId !== assigneeF
+      )
         return false;
       if (statusF !== "all" && tk.status !== statusF) return false;
       if (priorityF !== "all" && tk.priority !== priorityF) return false;
@@ -106,7 +110,7 @@ export function TasksPage() {
           <div className="flex flex-wrap items-center gap-3">
             {(members?.length ?? 0) > 1 && (
               <Select value={assigneeF} onValueChange={setAssigneeF}>
-                <SelectTrigger className="w-44">
+                <SelectTrigger className="w-40 sm:w-44">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -134,7 +138,7 @@ export function TasksPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <FilterSelect
             value={statusF}
             onChange={(v) => setStatusF(v as TaskStatus | "all")}
@@ -165,7 +169,7 @@ export function TasksPage() {
           {view === "list" && (
             <>
               <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
-                <SelectTrigger className="ml-auto w-44">
+                <SelectTrigger className="w-full sm:ml-auto sm:w-44">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -183,7 +187,11 @@ export function TasksPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-96 w-full" />
+        <div className="space-y-2">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 w-full" />
+          ))}
+        </div>
       ) : view === "board" ? (
         // Дошка — робоча поверхня фіксованої висоти: колонки скролять всередині.
         <m.div
@@ -202,7 +210,11 @@ export function TasksPage() {
       ) : (
         // Список скролить у власній області (обидві осі), заголовок сторінки
         // лишається зверху як звичайний flex-рядок.
-        <m.div key="list" {...contentEnter} className="min-h-0 flex-1 overflow-auto">
+        <m.div
+          key="list"
+          {...contentEnter}
+          className="min-h-0 flex-1 overflow-auto"
+        >
           <TaskList
             tasks={visibleTasks}
             projectsById={projectsById}
@@ -243,7 +255,7 @@ function FilterSelect({
 }: FilterSelectProps) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="w-40">
+      <SelectTrigger className="w-full sm:w-40">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

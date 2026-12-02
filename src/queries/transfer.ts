@@ -68,7 +68,8 @@ export function useExportWorkspace(workspaceId: string | null) {
             .order("position", { ascending: true })
         : null;
       // Задачі фільтруємо за датою СТВОРЕННЯ (created_at — timestamptz).
-      if (taskQuery && range.from) taskQuery = taskQuery.gte("created_at", range.from);
+      if (taskQuery && range.from)
+        taskQuery = taskQuery.gte("created_at", range.from);
       if (taskQuery && range.to)
         taskQuery = taskQuery.lt("created_at", nextDay(range.to));
 
@@ -82,8 +83,10 @@ export function useExportWorkspace(workspaceId: string | null) {
             .order("entry_date", { ascending: true })
         : null;
       // Записи часу фільтруємо за датою запису (entry_date — date, обидві межі включно).
-      if (entryQuery && range.from) entryQuery = entryQuery.gte("entry_date", range.from);
-      if (entryQuery && range.to) entryQuery = entryQuery.lte("entry_date", range.to);
+      if (entryQuery && range.from)
+        entryQuery = entryQuery.gte("entry_date", range.from);
+      if (entryQuery && range.to)
+        entryQuery = entryQuery.lte("entry_date", range.to);
 
       const [projRes, labelRes, taskRes, entryRes] = await Promise.all([
         scope.projects

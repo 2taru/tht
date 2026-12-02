@@ -17,7 +17,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-const schema = z.object({ email: z.string().email() });
+const schema = z.object({ email: z.string().email("auth.emailInvalid") });
 type FormValues = z.infer<typeof schema>;
 
 export function ResetPasswordPage() {
@@ -43,7 +43,7 @@ export function ResetPasswordPage() {
   return (
     <div className="flex min-h-dvh items-center justify-center p-4">
       <Card className="w-full max-w-sm">
-        <CardHeader className="items-center text-center">
+        <CardHeader className="justify-items-center text-center">
           <LogoMark className="size-11" />
           <CardTitle>{t("auth.resetTitle")}</CardTitle>
           <CardDescription>{t("auth.resetDescription")}</CardDescription>
@@ -65,7 +65,7 @@ export function ResetPasswordPage() {
                 />
                 {errors.email && (
                   <p className="text-sm text-destructive">
-                    {errors.email.message}
+                    {t(errors.email.message!)}
                   </p>
                 )}
               </div>

@@ -229,7 +229,7 @@ function TaskForm({
 
         <div className="space-y-2">
           <Label>{t("tasks.dates")}</Label>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Input
               type="date"
               aria-label={t("tasks.startDate")}
@@ -253,7 +253,7 @@ function TaskForm({
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
             <Label>{t("tasks.statusField")}</Label>
             <Select

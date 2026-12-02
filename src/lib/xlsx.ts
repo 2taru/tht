@@ -59,13 +59,15 @@ const S_TOTAL_NUM = 7;
 const enc = new TextEncoder();
 
 function escapeXml(s: string): string {
-  return s
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return (
+    s
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+  );
 }
 
 /** Літера(и) колонки за 0-based індексом: 0→A, 25→Z, 26→AA. */
@@ -115,7 +117,8 @@ function cellStyle(
   numeric: boolean,
 ): number {
   if (rowIndex === 0) return S_HEADER;
-  if (totalRow && rowIndex === lastIndex) return numeric ? S_TOTAL_NUM : S_TOTAL_TEXT;
+  if (totalRow && rowIndex === lastIndex)
+    return numeric ? S_TOTAL_NUM : S_TOTAL_TEXT;
   const banded = rowIndex % 2 === 0;
   if (numeric) return banded ? S_BAND_NUM : S_NUM;
   return banded ? S_BAND_TEXT : S_TEXT;
@@ -230,7 +233,7 @@ function chartXml(sheet: Sheet): string {
     titleXml +
     "<c:plotArea><c:layout/>" +
     '<c:barChart><c:barDir val="bar"/><c:grouping val="clustered"/><c:varyColors val="1"/>' +
-    "<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/>" +
+    '<c:ser><c:idx val="0"/><c:order val="0"/>' +
     `<c:tx><c:strRef><c:f>${sheetRef}!$${valL}$${chart.seriesNameRow}</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>${escapeXml(seriesName)}</c:v></c:pt></c:strCache></c:strRef></c:tx>` +
     `<c:cat><c:strRef><c:f>${sheetRef}!$${catL}$${chart.dataFirstRow}:$${catL}$${chart.dataLastRow}</c:f><c:strCache><c:ptCount val="${n}"/>${catPts}</c:strCache></c:strRef></c:cat>` +
     `<c:val><c:numRef><c:f>${sheetRef}!$${valL}$${chart.dataFirstRow}:$${valL}$${chart.dataLastRow}</c:f><c:numCache><c:formatCode>0.00</c:formatCode><c:ptCount val="${n}"/>${valPts}</c:numCache></c:numRef></c:val>` +
@@ -239,7 +242,7 @@ function chartXml(sheet: Sheet): string {
     "</c:barChart>" +
     `<c:catAx><c:axId val="${AX_CAT}"/><c:scaling><c:orientation val="maxMin"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:crossAx val="${AX_VAL}"/></c:catAx>` +
     `<c:valAx><c:axId val="${AX_VAL}"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="${AX_CAT}"/></c:valAx>` +
-    "</c:plotArea><c:plotVisOnly val=\"1\"/>" +
+    '</c:plotArea><c:plotVisOnly val="1"/>' +
     "</c:chart></c:chartSpace>"
   );
 }

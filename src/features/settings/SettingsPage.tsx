@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/EmptyState";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const STEPS = [15, 30, 60];
@@ -187,7 +188,7 @@ function SettingsForm({ userId, settings, profile }: SettingsFormProps) {
           <CardTitle className="text-base">{t("settings.workday")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="day-start">{t("settings.dayStart")}</Label>
               <Input
@@ -212,7 +213,7 @@ function SettingsForm({ userId, settings, profile }: SettingsFormProps) {
               {t("settings.boundsError")}
             </p>
           )}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>{t("settings.gridStep")}</Label>
               <Select value={step} onValueChange={setStep}>
@@ -475,9 +476,7 @@ function DayOffsCard({ workspaceId, userId }: DayOffsCardProps) {
             ))}
           </ul>
         ) : (
-          <div className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
-            {t("settings.noDaysOff")}
-          </div>
+          <EmptyState>{t("settings.noDaysOff")}</EmptyState>
         )}
       </CardContent>
     </Card>

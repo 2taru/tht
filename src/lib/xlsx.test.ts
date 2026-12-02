@@ -14,10 +14,16 @@ describe("buildXlsx", () => {
 
   it("stores strings as inlineStr and numbers as values (STORE = literal text)", () => {
     const bytes = buildXlsx([
-      { name: "Дані", rows: [["Задача", "Години"], ["Верстка", 6.5]] },
+      {
+        name: "Дані",
+        rows: [
+          ["Задача", "Години"],
+          ["Верстка", 6.5],
+        ],
+      },
     ]);
     const text = decode(bytes);
-    expect(text).toContain("t=\"inlineStr\"");
+    expect(text).toContain('t="inlineStr"');
     expect(text).toContain("Верстка");
     expect(text).toContain("<v>6.5</v>");
     // жирний стиль для заголовка
@@ -25,9 +31,7 @@ describe("buildXlsx", () => {
   });
 
   it("escapes XML special chars and neutralises formulas as text", () => {
-    const bytes = buildXlsx([
-      { name: "S", rows: [["h"], ["=1+2 & <b>"]] },
-    ]);
+    const bytes = buildXlsx([{ name: "S", rows: [["h"], ["=1+2 & <b>"]] }]);
     const text = decode(bytes);
     expect(text).toContain("=1+2 &amp; &lt;b&gt;");
   });
@@ -50,10 +54,14 @@ describe("buildXlsx", () => {
 
   it("emits column widths when provided", () => {
     const bytes = buildXlsx([
-      { name: "S", rows: [["a", "b"]], columns: [{ width: 20 }, { width: 12 }] },
+      {
+        name: "S",
+        rows: [["a", "b"]],
+        columns: [{ width: 20 }, { width: 12 }],
+      },
     ]);
     const text = decode(bytes);
-    expect(text).toContain('<cols>');
+    expect(text).toContain("<cols>");
     expect(text).toContain('width="20"');
   });
 
@@ -81,7 +89,7 @@ describe("buildXlsx", () => {
     expect(text).toContain("xl/charts/chart1.xml");
     expect(text).toContain("xl/drawings/drawing1.xml");
     expect(text).toContain("<c:barChart>");
-    expect(text).toContain("<drawing r:id=\"rId1\"/>");
+    expect(text).toContain('<drawing r:id="rId1"/>');
     // категорії/значення потрапили в кеш графіка
     expect(text).toContain("Верстка");
     expect(text).toContain("<c:v>6.5</c:v>");

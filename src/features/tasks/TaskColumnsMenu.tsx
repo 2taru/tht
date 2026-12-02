@@ -26,7 +26,7 @@ export function TaskColumnsMenu({ columns, onToggle }: TaskColumnsMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline">
+        <Button variant="outline" className="w-full sm:w-auto">
           <SlidersHorizontal className="size-4" />
           {t("tasks.columns")}
         </Button>

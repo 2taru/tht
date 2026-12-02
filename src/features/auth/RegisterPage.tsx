@@ -14,8 +14,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const schema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
+  email: z.string().email("auth.emailInvalid"),
+  password: z.string().min(6, "auth.passwordMin"),
 });
 type FormValues = z.infer<typeof schema>;
 
@@ -55,7 +55,7 @@ export function RegisterPage() {
   return (
     <div className="flex min-h-dvh items-center justify-center p-4">
       <Card className="w-full max-w-sm">
-        <CardHeader className="items-center text-center">
+        <CardHeader className="justify-items-center text-center">
           <LogoMark className="size-11" />
           <CardTitle>{t("auth.registerTitle")}</CardTitle>
         </CardHeader>
@@ -77,7 +77,7 @@ export function RegisterPage() {
                   />
                   {errors.email && (
                     <p className="text-sm text-destructive">
-                      {errors.email.message}
+                      {t(errors.email.message!)}
                     </p>
                   )}
                 </div>
@@ -91,7 +91,7 @@ export function RegisterPage() {
                   />
                   {errors.password && (
                     <p className="text-sm text-destructive">
-                      {errors.password.message}
+                      {t(errors.password.message!)}
                     </p>
                   )}
                 </div>

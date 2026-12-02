@@ -178,34 +178,36 @@ export function TeamPage() {
                 <p className="mt-4 mb-2 text-sm font-medium">
                   {t("team.pendingTitle")}
                 </p>
-                {invites.map((inv, i) => (
-                  <m.div
-                    key={inv.id}
-                    {...listItem(i)}
-                    className="flex items-center gap-3 rounded-lg border border-dashed p-2.5"
-                  >
-                    <span className="min-w-0 flex-1 truncate text-sm">
-                      {inv.email}
-                    </span>
-                    <Badge variant="secondary">
-                      {t(`team.role.${inv.role}`)}
-                    </Badge>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t("team.cancelInvite")}
-                      onClick={() =>
-                        cancelInvite.mutate(inv.id, {
-                          onSuccess: () =>
-                            toast.success(t("team.inviteCanceled")),
-                          onError: () => toast.error(t("common.error")),
-                        })
-                      }
+                <div className="space-y-2">
+                  {invites.map((inv, i) => (
+                    <m.div
+                      key={inv.id}
+                      {...listItem(i)}
+                      className="flex items-center gap-3 rounded-lg border border-dashed p-2.5"
                     >
-                      <X className="size-4" />
-                    </Button>
-                  </m.div>
-                ))}
+                      <span className="min-w-0 flex-1 truncate text-sm">
+                        {inv.email}
+                      </span>
+                      <Badge variant="secondary">
+                        {t(`team.role.${inv.role}`)}
+                      </Badge>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("team.cancelInvite")}
+                        onClick={() =>
+                          cancelInvite.mutate(inv.id, {
+                            onSuccess: () =>
+                              toast.success(t("team.inviteCanceled")),
+                            onError: () => toast.error(t("common.error")),
+                          })
+                        }
+                      >
+                        <X className="size-4" />
+                      </Button>
+                    </m.div>
+                  ))}
+                </div>
               </>
             )}
           </CardContent>
@@ -220,7 +222,10 @@ export function TeamPage() {
         </CardHeader>
         <CardContent className="space-y-2">
           {isLoading ? (
-            <Skeleton className="h-32 w-full" />
+            <>
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+            </>
           ) : (
             members?.map((mem, i) => {
               const isOwnerRow = mem.role === "owner";

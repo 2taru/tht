@@ -18,7 +18,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-const schema = z.object({ password: z.string().min(6) });
+const schema = z.object({ password: z.string().min(6, "auth.passwordMin") });
 type FormValues = z.infer<typeof schema>;
 
 /**
@@ -52,7 +52,7 @@ export function UpdatePasswordPage() {
   return (
     <div className="flex min-h-dvh items-center justify-center p-4">
       <Card className="w-full max-w-sm">
-        <CardHeader className="items-center text-center">
+        <CardHeader className="justify-items-center text-center">
           <LogoMark className="size-11" />
           <CardTitle>{t("auth.newPasswordTitle")}</CardTitle>
           <CardDescription>{t("auth.newPasswordDescription")}</CardDescription>
@@ -69,7 +69,7 @@ export function UpdatePasswordPage() {
               />
               {errors.password && (
                 <p className="text-sm text-destructive">
-                  {errors.password.message}
+                  {t(errors.password.message!)}
                 </p>
               )}
             </div>

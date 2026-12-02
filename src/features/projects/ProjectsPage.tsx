@@ -58,62 +58,64 @@ export function ProjectsPage() {
       </div>
 
       <div className="min-h-0 flex-1 overflow-auto">
-      {isLoading ? (
-        <div className="space-y-2">
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-        </div>
-      ) : isError ? (
-        <p className="text-destructive">{t("common.error")}</p>
-      ) : (
-        <Tabs defaultValue="active">
-          <TabsList>
-            <TabsTrigger value="active">
-              {t("projects.active")} ({active.length})
-            </TabsTrigger>
-            <TabsTrigger value="archived">
-              {t("projects.archived")} ({archived.length})
-            </TabsTrigger>
-          </TabsList>
+        {isLoading ? (
+          <div className="space-y-2">
+            <Skeleton className="h-14 w-full" />
+            <Skeleton className="h-14 w-full" />
+            <Skeleton className="h-14 w-full" />
+          </div>
+        ) : isError ? (
+          <EmptyState className="text-destructive">
+            {t("common.error")}
+          </EmptyState>
+        ) : (
+          <Tabs defaultValue="active">
+            <TabsList>
+              <TabsTrigger value="active">
+                {t("projects.active")} ({active.length})
+              </TabsTrigger>
+              <TabsTrigger value="archived">
+                {t("projects.archived")} ({archived.length})
+              </TabsTrigger>
+            </TabsList>
 
-          <TabsContent value="active" className="space-y-2">
-            {active.length === 0 ? (
-              <EmptyState>{t("projects.emptyActive")}</EmptyState>
-            ) : (
-              active.map((p, i) => (
-                <m.div key={p.id} {...listItem(i)}>
-                  <ProjectRow
-                    workspaceId={workspaceId}
-                    project={p}
-                    currency={currency}
-                    canManage={canManage}
-                    onEdit={openEdit}
-                  />
-                </m.div>
-              ))
-            )}
-          </TabsContent>
+            <TabsContent value="active" className="space-y-2">
+              {active.length === 0 ? (
+                <EmptyState>{t("projects.emptyActive")}</EmptyState>
+              ) : (
+                active.map((p, i) => (
+                  <m.div key={p.id} {...listItem(i)}>
+                    <ProjectRow
+                      workspaceId={workspaceId}
+                      project={p}
+                      currency={currency}
+                      canManage={canManage}
+                      onEdit={openEdit}
+                    />
+                  </m.div>
+                ))
+              )}
+            </TabsContent>
 
-          <TabsContent value="archived" className="space-y-2">
-            {archived.length === 0 ? (
-              <EmptyState>{t("projects.emptyArchived")}</EmptyState>
-            ) : (
-              archived.map((p, i) => (
-                <m.div key={p.id} {...listItem(i)}>
-                  <ProjectRow
-                    workspaceId={workspaceId}
-                    project={p}
-                    currency={currency}
-                    canManage={canManage}
-                    onEdit={openEdit}
-                  />
-                </m.div>
-              ))
-            )}
-          </TabsContent>
-        </Tabs>
-      )}
+            <TabsContent value="archived" className="space-y-2">
+              {archived.length === 0 ? (
+                <EmptyState>{t("projects.emptyArchived")}</EmptyState>
+              ) : (
+                archived.map((p, i) => (
+                  <m.div key={p.id} {...listItem(i)}>
+                    <ProjectRow
+                      workspaceId={workspaceId}
+                      project={p}
+                      currency={currency}
+                      canManage={canManage}
+                      onEdit={openEdit}
+                    />
+                  </m.div>
+                ))
+              )}
+            </TabsContent>
+          </Tabs>
+        )}
       </div>
 
       <ProjectDialog
