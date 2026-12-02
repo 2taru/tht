@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { todayISO } from "@/lib/dates";
 import { normBalanceRange, plannedMinutes } from "@/lib/workhours";
 import { useDayOffs, useDayOffsAll } from "@/queries/dayOffs";
-import { useWorkedMinutes } from "@/queries/reports";
+import { useFirstEntryDate, useWorkedMinutes } from "@/queries/reports";
 import { useSettings } from "@/queries/settings";
 
 export interface NormBalance {
@@ -37,8 +37,17 @@ export function useNormBalance(
 ): NormBalance | null {
   const { data: settings } = useSettings(userId);
   const today = todayISO();
+  // Поки дата першого запису не завантажилась — передаємо null, щоб не
+  // блимнути балансом за весь період і не перерахувати його одразу.
+  const firstEntry = useFirstEntryDate(
+    enabled ? workspaceId : null,
+    enabled ? userId : null,
+    crossWorkspace,
+  );
+  const firstEntryDate = firstEntry.isSuccess ? firstEntry.data : null;
   const from = enabled
-    ? (normBalanceRange(settings?.normStartDate, today)?.from ?? null)
+    ? (normBalanceRange(settings?.normStartDate, today, firstEntryDate)?.from ??
+      null)
     : null;
 
   const { data: workedMin } = useWorkedMinutes(

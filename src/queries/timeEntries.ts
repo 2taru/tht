@@ -129,6 +129,7 @@ function entriesPrefix(ctx: MutationCtx): QueryKey {
 function invalidateEntries(qc: QueryClient, ctx: MutationCtx) {
   qc.invalidateQueries({ queryKey: entriesPrefix(ctx) });
   qc.invalidateQueries({ queryKey: ["worked-minutes"] });
+  qc.invalidateQueries({ queryKey: ["first-entry-date"] });
 }
 
 export function useCreateEntry(ctx: MutationCtx) {

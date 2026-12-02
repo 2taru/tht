@@ -113,6 +113,38 @@ export function useReportEntriesAll(
  * може тягнутися на місяці). `crossWorkspace` — по всіх просторах користувача
  * (RLS обмежує вибірку його членством), інакше — лише вказаний простір.
  */
+/**
+ * Дата найранішого запису часу (у просторі або в усіх просторах користувача);
+ * `null` — записів немає. Потрібна, щоб накопичений баланс не рахував норму за
+ * період, коли простір ще не вівся.
+ */
+export function useFirstEntryDate(
+  workspaceId: string | null,
+  userId: string | null,
+  crossWorkspace = false,
+) {
+  return useQuery({
+    queryKey: [
+      "first-entry-date",
+      crossWorkspace ? "all" : workspaceId,
+      userId,
+    ],
+    enabled: !!userId && (crossWorkspace || !!workspaceId),
+    queryFn: async (): Promise<string | null> => {
+      let q = supabase
+        .from("time_entries")
+        .select("entry_date")
+        .eq("user_id", userId!)
+        .order("entry_date", { ascending: true })
+        .limit(1);
+      if (!crossWorkspace) q = q.eq("workspace_id", workspaceId!);
+      const { data, error } = await q;
+      if (error) throw error;
+      return (data as { entry_date: string }[])[0]?.entry_date ?? null;
+    },
+  });
+}
+
 export function useWorkedMinutes(
   workspaceId: string | null,
   userId: string | null,

@@ -42,13 +42,25 @@ export function plannedMinutes(
 
 /**
  * Діапазон накопиченого балансу годин: від початкової дати з налаштувань до
- * сьогодні (включно). `null` — дата не задана (баланс не рахуємо). Якщо дата в
- * майбутньому, діапазон лишається «порожнім» (from > to → норма 0).
+ * сьогодні (включно). `null` — дата не задана (баланс не рахуємо).
+ *
+ * `firstEntryISO` — дата найранішого запису в поточному просторі. Дата норми
+ * одна на користувача, а години рахуються в межах простору, тож у просторі,
+ * заведеному пізніше, відлік від старої дати давав би фіктивний мінус за
+ * місяці, коли простору ще не існувало. Тому початок зсувається на пізнішу з
+ * двох дат, а без жодного запису баланс не рахується взагалі (`null`).
+ * Якщо дата в майбутньому, діапазон лишається «порожнім» (from > to → норма 0).
  */
 export function normBalanceRange(
   normStartISO: string | null | undefined,
   todayISO: string,
+  firstEntryISO?: string | null,
 ): { from: string; to: string } | null {
   if (!normStartISO) return null;
-  return { from: normStartISO, to: todayISO };
+  if (firstEntryISO === null) return null;
+  const from =
+    firstEntryISO && firstEntryISO > normStartISO
+      ? firstEntryISO
+      : normStartISO;
+  return { from, to: todayISO };
 }

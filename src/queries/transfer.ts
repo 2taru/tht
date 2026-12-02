@@ -391,6 +391,7 @@ export function useImportWorkspace(
       qc.invalidateQueries({ queryKey: ["time-entries"] });
       qc.invalidateQueries({ queryKey: ["report"] });
       qc.invalidateQueries({ queryKey: ["worked-minutes"] });
+      qc.invalidateQueries({ queryKey: ["first-entry-date"] });
     },
   });
 }
